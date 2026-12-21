@@ -1,7 +1,63 @@
 # CHANGELOG · 洛琪希桌宠 手机版
 
 > 记录 `洛琪希桌宠-手机版/`（Android Demo，rootProject RoxyMobileDemo）的每次修改，最新在最上面。
-> 格式：`## [日期 时间] 标题` + 问题 / 修复 / 验证 / 涉及文件。
+> 格式：`## [2026-12-21 01:05] 配置联动弹窗统一紫调液态玻璃 + APK 重打
+
+- 手机版原生配置界面保持原样；网页端 DeepRelay 弹窗/卡片同步为手机同款紫调液态玻璃（#7C6CFF、圆角 18–26px、半透明卡片、玻璃按钮）；仍使用工具栏「🔗 中转站」打开。
+- DeepRelay 注入脚本支持 #cfg-relay-slot 槽位（桌面/调试配置内嵌用）；手机版仍走独立弹窗，功能不变。
+- 验证：无头 Edge 移动视口（412×915 仿真 + 原生桥 stub）加载手机版实际页面，工具栏出现「🔗 中转站」，弹窗打开/关闭、账号加载、Key 选择正常，无 JS 异常；gradle --offline --no-daemon assembleDebug 成功。
+- **APK**：66,156,005 B / SHA-256 3f5346f6376631edeb773d936785134f29bbe01c885c5eea9ee188a90980308a（66,156,005 B），已同步根目录 洛琪希桌宠-手机版-Demo.apk。
+- **涉及**：app/src/main/assets/web/{index.html,js/deeprelay-pet.js}、APK。
+
+---
+
+## [2026-12-21 20:05] 版本提升 2.5.0-mobile.1 + 重打 APK + 文档同步
+
+- 手机版版本号统一提升到 **2.5.0-mobile.1**（与桌面版 2.5.0 同一周期）：`web/config.json`、`js/release-agent.js`、`js/release-consent.js`、`js/roxy-release.js`；Gradle `versionCode 1 → 2`、`versionName → 2.5.0-mobile.1`。
+- 重打 Debug APK（`gradle :app:assembleDebug --offline --no-daemon` 成功）：**65,303,823 B**，SHA-256 `15160424b54875297a3bfcb17323a039d9ef3ee6ba38fad354def5139b894168`，已同步根目录 `洛琪希桌宠-手机版-Demo.apk`；APK 内 `assets/web` 与源码逐字节一致，output-metadata versionName=2.5.0-mobile.1。
+- 仓库文档同步：README / docs 01–06 / CHANGELOG 全量更新为 2.5.0-mobile.1，并补充工具栏「🔗 中转站」入口、DeepRelay 联动弹窗、设备码授权、专用 Key、三档模型、700K 上下文、费用分账，以及「DeepRelay 中转站为测试版 · 暂不上架、不公开注册（内测 10 位 · 每位 ¥3 额度）」说明。
+- **涉及**：`app/src/main/assets/web/{config.json,js/release-agent.js,js/release-consent.js,js/roxy-release.js}`、`app/build.gradle.kts`、APK、仓库文档。
+
+---
+
+## [2026-12-21 00:20] 桌宠收尾修复：桌面 AI 配置打不开 / 高配模型 / 流式费用；手机版入口与验证
+
+- **桌面版 AI 面板打不开**：桌面发行版只有 `btn-config`，没有旧的 `btn-ai` / `btn-voice`；`page-adapter.js` 的 `openPanel('ai'|'voice'|'config')` 原来只找 `btn-*`，托盘/右键「AI 设置」「声音」点了无反应。现在映射到 `btn-config`（`btn-ui` 等也有映射）；`roxy-release.js` 的 `release-chip` 与欢迎卡「去配置 AI」同样回落 `btn-config`。
+- **模型档位动态适配**：配置面板不再写死高配=`deepseek-v4.1-pro`；根据 `/api/pet/me` 返回的真实模型列表选省钱/标准/高配，缺少 pro 时高配自动用 `deepseek-v4.1-flash-1214`（并在面板说明），避免点了高配报模型不存在。
+- **流式与手机端费用显示**：流式响应头没有结算费用，手机版原生 `httpProxy` 也不透传自定义头；现在响应缺少费用头时，从 `/api/pet/logs` 轮询最新一条用量日志，把费用补记到「本次/会话」与请求次数；手机端非流式费用也能同步。
+- **手机版入口**：手机版主界面 toolbar 新增「🔗 中转站」按钮，点击打开独立 DeepRelay 联动弹窗（登录/设备码/Key/低余额/档位/上下文/费用说明），不再依赖隐藏的 AI 面板；原生配置页与 DeepRelay 预设保持不变。
+- **测试**：无头 Edge 实测桌面 fixture：高配→`deepseek-v4.1-flash-1214`、流式费用 1845 micros 记入会话且请求数=1；手机 fixture：toolbar 出现按钮、弹窗开关正常、账户加载正常；真实桌面网页 + page-adapter 注入验证 `desktopAction('openPanel','ai')` 返回 true 且 `#panel-config` 打开，release-chip 也能打开且显示 DeepRelay 面板；手机版实际页面（412×915 移动仿真 + 原生桥 stub）验证按钮/弹窗，无 JS 异常。APK 重打：66,156,005 B，SHA-256 `f444d60931784197a6c3fdc9b52e771760060173e0f472da1f0aa452fa7afc88`。
+- **涉及**：`调试服务端/web/js/deeprelay-pet.js`（桌面/手机共用）、`洛琪希桌宠-手机版/app/src/main/assets/web/js/deeprelay-pet.js`、APK 重打与根目录 APK 同步。
+
+---
+
+## [2026-12-20 23:40] DeepRelay 三阶段联动：账号授权 · 渠道计费 · 700K 上下文 · 语音自算力
+
+- **账号与授权**：配置页新增“🔗 DeepRelay 账号联动”：设备码登录（电脑/手机通用）与本机回调登录；自动创建/选择桌宠专用 Key、一键填入 AI 接口；余额/低余额阈值/每日预算展示与提醒；断开授权不删除 Key；桌宠不保存也不上传密码。
+- **渠道与费用**：桌宠请求自动带 `X-Relay-Channel: pet` 与 `X-Relay-Profile`；支持省钱/标准/高配模型档位；实时显示本次/会话/累计大模型费用与请求 ID、是否自动降级；低余额或余额≤0（中转站自动停 API，充值/兑换自动恢复）有顶部提示。
+- **上下文控制**：上限 700K tokens，约 80% 自动压缩；压缩用 roxy-memory 生成 `<compacted-summary>` 摘要替换较早对话，保留系统设定/最近对白/长期记忆，摘要不缩小自动放弃；工具结果截头留尾、较早图片占位；50/75/90% 用量提示；手动「立即整理记忆」；模型切换前预压缩；闲置队列整理默认关闭（会耗少量 token）。
+- **费用分开**：大模型 LLM（聊天/记忆/Agent 规划）与语音 TTS 分开统计；明确说明本地 GPT-SoVITS/系统 TTS 使用用户自己的算力，不消耗中转站 API 额度；外部 TTS 若走 API 由对应服务单独计费。
+- **角色化报错**：402 余额用尽/403 额度/429 限流/上下文超限/5xx 等被改写为洛琪希口吻提示，并保留自动恢复说明。
+- **语音部署助手（仅 PC 完整版调试端）**：检查 CPU/内存/GPU/端口与服务；v2.0/v3.0 硬件推荐但自由选择；本机/外部/系统方式；版权授权确认（不推荐、不提供音色，禁止未授权克隆，仅学习与体验）并记录时间；步骤确认；健康检查/试听/回滚说明；不联网下载任何受限音色包。
+- **验证**：DeepRelay 隔离实例（临时 DATA_DIR / PORT，未碰真实 DB 与 cloudflared）32 项接口验收 + 原 smoke-test 全过；桌宠 JS `node --check` 全过；CDP 无头 Edge 实测登录后自动填 Key、渠道头/费用捕获、手动压缩 3680→1903 tokens、无 console error；DeepRelay 控制台/管理后台新增区域与语音助手无头实测通过。
+- **注意**：DeepRelay 当前运行中的主程序仍是旧代码，需重启 DeepRelay 主程序后新接口与看板才生效；真实 DB 为增量迁移（加列/加表），不重建。邮箱验证码/二次验证按分工不在本轮范围。
+- **APK**：重新执行 `gradle --offline --no-daemon assembleDebug` 成功，产物 **66,156,005 B**，SHA-256 `2dfa3929bcef82087a9e05cf2759bbe04a0e52cb82a9ff6e28acc6f568e4f0af`，已同步根目录 `洛琪希桌宠-手机版-Demo.apk`。
+- **涉及**：`app/src/main/assets/web/{index.html,js/deeprelay-pet.js}`（新增）、APK 重打。
+
+---
+
+## [日期 时间] 标题` + 问题 / 修复 / 验证 / 涉及文件。
+
+---
+
+
+## [2026-12-20 22:45] DeepRelay 中转站联动（AI 配置快捷填充 + 模型拉取 + 本机状态）
+
+- AI 配置页新增「🔗 DeepRelay」区域：自动探测本机 `http://127.0.0.1:18080/healthz`；一键填入 `http://127.0.0.1:18080/v1` + `deepseek-v4.1-flash`；支持填 `sk-dr-...` Key 后读取 `/v1/models` 并填充模型候选。
+- 手机版：网页配置页会检测手机环境并提示填 DeepRelay 控制台「公网访问」的 https 地址；原生 OnboardingScreen 增加 DeepRelay 预制（MuMu 模拟器 `http://10.0.2.2:18080/v1`，真机用公网地址）。
+- 验证：`node --check` 全过；无头 Edge 实测调试版/网页发行版状态显示「● 本机已运行（127.0.0.1:18080）」、点击填入字段为 DeepRelay 地址与 `deepseek-v4.1-flash`、无 Key 读取模型返回 DeepRelay 的中文鉴权错误；Gradle `assembleDebug` 离线重打 APK 成功（66,155,929 B，SHA-256 `6ab9d856293108476b38c3fc563f014fe7866d978bbb194effcf6d06ab4adba5`，已同步根目录 `洛琪希桌宠-手机版-Demo.apk`）。
+- 涉及：`调试服务端/web/{index.html,js/app.js}`、`洛琪希桌宠-网页发行版/web/{index.html,js/app.js}`、`洛琪希桌宠-桌面发行版/web/{index.html,js/app.js}` 与 `dist/win-unpacked/resources/web/**`、`洛琪希桌宠-手机版/app/src/main/assets/web/**` 与 `OnboardingScreen.kt`。
+- 说明：桌面 2.5.0 安装版 exe 未重打包（解压版与网页版已生效）；使用前需在 DeepRelay 使用端创建 `sk-dr-...` Key 并填入保存。
 
 ---
 
