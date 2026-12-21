@@ -1,13 +1,8 @@
 # CHANGELOG · 洛琪希桌宠 手机版
 
 > 记录 `洛琪希桌宠-手机版/`（Android Demo，rootProject RoxyMobileDemo）的每次修改，最新在最上面。
-> 格式：`## [2026-12-21 01:05] 配置联动弹窗统一紫调液态玻璃 + APK 重打
+> 格式：`## [日期 时间] 标题` + 问题 / 修复 / 验证 / 涉及文件。
 
-- 手机版原生配置界面保持原样；网页端 DeepRelay 弹窗/卡片同步为手机同款紫调液态玻璃（#7C6CFF、圆角 18–26px、半透明卡片、玻璃按钮）；仍使用工具栏「🔗 中转站」打开。
-- DeepRelay 注入脚本支持 #cfg-relay-slot 槽位（桌面/调试配置内嵌用）；手机版仍走独立弹窗，功能不变。
-- 验证：无头 Edge 移动视口（412×915 仿真 + 原生桥 stub）加载手机版实际页面，工具栏出现「🔗 中转站」，弹窗打开/关闭、账号加载、Key 选择正常，无 JS 异常；gradle --offline --no-daemon assembleDebug 成功。
-- **APK**：66,156,005 B / SHA-256 3f5346f6376631edeb773d936785134f29bbe01c885c5eea9ee188a90980308a（66,156,005 B），已同步根目录 洛琪希桌宠-手机版-Demo.apk。
-- **涉及**：app/src/main/assets/web/{index.html,js/deeprelay-pet.js}、APK。
 
 ---
 
@@ -20,6 +15,17 @@
 
 ---
 
+---
+
+## [2026-12-21 01:05] 配置联动弹窗统一紫调液态玻璃 + APK 重打
+
+- 手机版原生配置界面保持原样；网页端 DeepRelay 弹窗/卡片同步为手机同款紫调液态玻璃（#7C6CFF、圆角 18–26px、半透明卡片、玻璃按钮）；仍使用工具栏「🔗 中转站」打开。
+- DeepRelay 注入脚本支持 #cfg-relay-slot 槽位（桌面/调试配置内嵌用）；手机版仍走独立弹窗，功能不变。
+- 验证：无头 Edge 移动视口（412×915 仿真 + 原生桥 stub）加载手机版实际页面，工具栏出现「🔗 中转站」，弹窗打开/关闭、账号加载、Key 选择正常，无 JS 异常；gradle --offline --no-daemon assembleDebug 成功。
+- **APK**：66,156,005 B / SHA-256 3f5346f6376631edeb773d936785134f29bbe01c885c5eea9ee188a90980308a（66,156,005 B），已同步根目录 洛琪希桌宠-手机版-Demo.apk。
+- **涉及**：app/src/main/assets/web/{index.html,js/deeprelay-pet.js}、APK。
+
+---
 ## [2026-12-21 00:20] 桌宠收尾修复：桌面 AI 配置打不开 / 高配模型 / 流式费用；手机版入口与验证
 
 - **桌面版 AI 面板打不开**：桌面发行版只有 `btn-config`，没有旧的 `btn-ai` / `btn-voice`；`page-adapter.js` 的 `openPanel('ai'|'voice'|'config')` 原来只找 `btn-*`，托盘/右键「AI 设置」「声音」点了无反应。现在映射到 `btn-config`（`btn-ui` 等也有映射）；`roxy-release.js` 的 `release-chip` 与欢迎卡「去配置 AI」同样回落 `btn-config`。
@@ -45,11 +51,6 @@
 - **涉及**：`app/src/main/assets/web/{index.html,js/deeprelay-pet.js}`（新增）、APK 重打。
 
 ---
-
-## [日期 时间] 标题` + 问题 / 修复 / 验证 / 涉及文件。
-
----
-
 
 ## [2026-12-20 22:45] DeepRelay 中转站联动（AI 配置快捷填充 + 模型拉取 + 本机状态）
 
